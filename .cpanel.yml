@@ -1,0 +1,17 @@
+
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home1/eyeglass/public_html/projects/g2/ibradindia/
+
+    # Create project directory automatically
+    - /bin/mkdir -p "$DEPLOYPATH"
+
+    # Deploy complete WordPress Core
+    - /bin/cp -R wp-admin wp-includes "$DEPLOYPATH"
+
+    # Deploy complete wp-content (themes, plugins, uploads)
+    - /bin/cp -R wp-content "$DEPLOYPATH"
+
+    # Deploy root WordPress files
+    - /bin/cp -R *.php *.html *.txt "$DEPLOYPATH"

@@ -1,0 +1,21 @@
+
+# Sensitive environment files
+/.env
+
+# Cache and temporary files
+/wp-content/cache/
+/wp-content/upgrade/
+
+# Debug logs
+/debug.log
+*.log
+
+# Backup files
+*.sql
+*.zip
+*.tar
+*.gz
+
+# OS files
+.DS_Store
+Thumbs.db
