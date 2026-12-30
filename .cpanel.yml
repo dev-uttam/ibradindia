@@ -7,10 +7,13 @@ deployment:
     - /bin/mkdir -p "$DEPLOYPATH"
 
     # Deploy WordPress core
-    - /usr/bin/rsync -a wp-admin wp-includes "$DEPLOYPATH"
+    - /usr/bin/rsync -a --chmod=D755,F644 wp-admin wp-includes "$DEPLOYPATH"
 
     # Deploy themes and plugins safely
-    - /usr/bin/rsync -a --exclude='uploads/' --exclude='cache/' --exclude='upgrade/' --exclude='debug.log' wp-content/ "$DEPLOYPATH/wp-content/"
+    - /usr/bin/rsync -a --chmod=D755,F644 --exclude='uploads/' --exclude='cache/' --exclude='upgrade/' --exclude='debug.log' wp-content/ "$DEPLOYPATH/wp-content/"
 
-    # Deploy root files without overwriting configuration
-    - /usr/bin/rsync -a --exclude='wp-config.php' --include='/*.php' --include='/*.html' --include='/*.txt' --exclude='*' ./ "$DEPLOYPATH"
+    # Deploy WordPress root files safely
+    - /usr/bin/rsync -a --chmod=D755,F644 --exclude='wp-config.php' --include='/*.php' --include='/*.html' --include='/*.txt' --exclude='*' ./ "$DEPLOYPATH"
+
+    # Ensure correct root directory permission
+    - /bin/chmod 755 "$DEPLOYPATH"
