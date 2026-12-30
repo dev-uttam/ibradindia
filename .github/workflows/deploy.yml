@@ -1,0 +1,73 @@
+name: IBRAD Auto Deployment
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ibrad-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+          chmod 600 ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Pull and Deploy to cPanel
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          set -euo pipefail
+
+          RESULT=$(ssh \
+            -i ~/.ssh/deploy_key \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -p "$SSH_PORT" \
+            "$SSH_USERNAME@$SSH_HOST" 'bash -s' <<'EOF'
+          set -euo pipefail
+
+          cd /home1/eyeglass/repositories/ibradindia
+
+          test "$(git branch --show-current)" = main
+          test -z "$(git status --porcelain)"
+
+          git pull --ff-only origin main >&2
+
+          UAPI=/usr/bin/uapi
+
+          if [ ! -x "$UAPI" ]; then
+            UAPI=/usr/local/cpanel/bin/uapi
+          fi
+
+          "$UAPI" --output=json VersionControlDeployment create \
+            repository_root=/home1/eyeglass/repositories/ibradindia
+          EOF
+          )
+
+          echo "$RESULT" | jq .
+          echo "$RESULT" | jq -e '.result.status == 1'
+
+          echo "cPanel deployment task submitted."

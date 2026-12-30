@@ -1,21 +1,23 @@
+# WordPress configuration
+/wp-config.php
 
-# Sensitive environment files
-/.env
-
-# Cache and temporary files
+# WordPress generated files
+/wp-content/uploads/
 /wp-content/cache/
 /wp-content/upgrade/
+/wp-content/debug.log
 
-# Debug logs
-/debug.log
+# Environment files
+.env
+.env.*
+
+# Logs
 *.log
 
-# Backup files
-*.sql
-*.zip
-*.tar
-*.gz
-
-# OS files
+# System files
 .DS_Store
 Thumbs.db
+
+# Database backups
+*.sql
+*.sql.gz
